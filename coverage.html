@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>sandsmad_parser: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/frederikhs/sandsmad_parser/fetch.go (77.8%)</option>
+				
+				<option value="file1">github.com/frederikhs/sandsmad_parser/match.go (100.0%)</option>
+				
+				<option value="file2">github.com/frederikhs/sandsmad_parser/parser.go (87.5%)</option>
+				
+				<option value="file3">github.com/frederikhs/sandsmad_parser/utility.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package sandsmad_parser
+
+import (
+        "io"
+        "net/http"
+)
+
+const URL = "https://sandsmad.dk/"
+
+// fetchBody fetches the remote content using the default http client http.DefaultClient
+func fetchBody() ([]byte, error) <span class="cov8" title="1">{
+        return fetchBodyWithClient(http.DefaultClient)
+}</span>
+
+// fetchBodyWithClient fetches the remote content using the provided http.Client
+func fetchBodyWithClient(client *http.Client) ([]byte, error) <span class="cov8" title="1">{
+        resp, err := client.Get(URL)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">body, err := io.ReadAll(resp.Body)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">err = resp.Body.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return body, nil</span>
+}
+
+// FetchThisWeeksDishesWithFetcher fetching, parses and maps this weeks dishes using the provided fetcher
+func FetchThisWeeksDishesWithFetcher(fetcher func() ([]byte, error)) ([]DishOfTheDay, error) <span class="cov8" title="1">{
+        b, err := fetcher()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">page, err := Parse(b)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">var dishes []DishOfTheDay
+        for _, dm := range DayRegexes </span><span class="cov8" title="1">{
+                dish, err := dm.Match(page)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+
+                <span class="cov8" title="1">dishes = append(dishes, *dish)</span>
+        }
+
+        <span class="cov8" title="1">return dishes, err</span>
+}
+
+// FetchThisWeeksDishes fetches this weeks dishes using the default fetcher
+func FetchThisWeeksDishes() ([]DishOfTheDay, error) <span class="cov8" title="1">{
+        return FetchThisWeeksDishesWithFetcher(fetchBody)
+}</span>
+
+// FetchThisWeeksDishesWithClient fetches this weeks dishes using the provided client in the fetcher
+func FetchThisWeeksDishesWithClient(client *http.Client) ([]DishOfTheDay, error) <span class="cov8" title="1">{
+        return FetchThisWeeksDishesWithFetcher(func() ([]byte, error) </span><span class="cov8" title="1">{
+                return fetchBodyWithClient(client)
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package sandsmad_parser
+
+import (
+        "fmt"
+        "regexp"
+        "strings"
+)
+
+// DayMatcher is a struct containing a regular expression for matching the lines that describes a dish on a particular day
+type DayMatcher struct {
+        NameOfDay string
+        Regex     *regexp.Regexp
+}
+
+// Match takes a menu and returns a DishOfTheDay parsing the menu using the DayMatcher
+func (dm DayMatcher) Match(page *SandsPage) (*DishOfTheDay, error) <span class="cov8" title="1">{
+        matches := dm.Regex.FindStringSubmatch(page.Menu)
+        if len(matches) != 2 </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("could not find match for day: %s", dm.NameOfDay)
+        }</span>
+
+        <span class="cov8" title="1">lines := trimLines(strings.Split(matches[1], "\n"))
+        mainDish := lines[0]
+
+        return &amp;DishOfTheDay{
+                NameOfDay:        dm.NameOfDay,
+                Lines:            lines,
+                ShortDescription: shortDescription(mainDish),
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package sandsmad_parser
+
+import (
+        "astuart.co/goq"
+        "bytes"
+        "errors"
+        "regexp"
+        "strings"
+)
+
+// SandsPage is a struct containing the menu goquery for extracting this weeks menu
+type SandsPage struct {
+        Menu string `goquery:"#main &gt; div &gt; section &gt; div &gt; div &gt; div.this-week &gt; div &gt; div"`
+}
+
+// DayRegexes is a slice of DayMatcher for each weekday
+var DayRegexes = []DayMatcher{
+        {
+                NameOfDay: "Mandag",
+                Regex:     regexp.MustCompile(`Mandag\s([\S\s]*)\sTirsdag`),
+        },
+        {
+                NameOfDay: "Tirdsag",
+                Regex:     regexp.MustCompile(`Tirsdag\s([\S\s]*)\sOnsdag`),
+        },
+        {
+                NameOfDay: "Onsdag",
+                Regex:     regexp.MustCompile(`Onsdag\s([\S\s]*)\sTorsdag`),
+        },
+        {
+                NameOfDay: "Torsdag",
+                Regex:     regexp.MustCompile(`Torsdag\s([\S\s]*)\sFredag`),
+        },
+        {
+                NameOfDay: "Fredag",
+                Regex:     regexp.MustCompile(`Fredag\s([\S\s]*)\sMonday`),
+        },
+}
+
+// Parse takes some content and parses it into a SandsPage extracting the menu using the SandsPage goquery
+func Parse(content []byte) (*SandsPage, error) <span class="cov8" title="1">{
+        var sp SandsPage
+
+        err := goq.NewDecoder(bytes.NewReader(content)).Decode(&amp;sp)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // remove html spaces NBSP
+        <span class="cov8" title="1">sp.Menu = strings.ReplaceAll(sp.Menu, "\u00a0", " ")
+
+        if len(sp.Menu) == 0 </span><span class="cov8" title="1">{
+                return nil, errors.New("menu was empty after decoding")
+        }</span>
+
+        <span class="cov8" title="1">return &amp;sp, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package sandsmad_parser
+
+import "strings"
+
+// trimLines trims spaces for each line and removes empty lines
+func trimLines(lines []string) []string <span class="cov8" title="1">{
+        out := []string{}
+        for _, line := range lines </span><span class="cov8" title="1">{
+                trimmedLine := strings.TrimSpace(line)
+                if len(trimmedLine) &gt; 0 </span><span class="cov8" title="1">{
+                        out = append(out, trimmedLine)
+                }</span>
+        }
+
+        <span class="cov8" title="1">return out</span>
+}
+
+// shortDescription create a short description based on the line provided using conjunction words and breaks
+func shortDescription(line string) string <span class="cov8" title="1">{
+        var short string
+        if strings.Contains(line, "og") &amp;&amp; strings.Contains(line, "samt") </span><span class="cov8" title="1">{
+                short = strings.Split(line, "samt")[0]
+        }</span> else<span class="cov8" title="1"> {
+                short = strings.Split(line, "og")[0]
+        }</span>
+
+        <span class="cov8" title="1">return strings.TrimSpace(short)</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
