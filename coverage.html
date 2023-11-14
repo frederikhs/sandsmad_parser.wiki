@@ -55,13 +55,15 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/frederikhs/sandsmad_parser/fetch.go (77.8%)</option>
+				<option value="file0">github.com/frederikhs/sandsmad_parser/dish.go (80.0%)</option>
 				
-				<option value="file1">github.com/frederikhs/sandsmad_parser/match.go (100.0%)</option>
+				<option value="file1">github.com/frederikhs/sandsmad_parser/fetch.go (77.8%)</option>
 				
-				<option value="file2">github.com/frederikhs/sandsmad_parser/parser.go (87.5%)</option>
+				<option value="file2">github.com/frederikhs/sandsmad_parser/match.go (100.0%)</option>
 				
-				<option value="file3">github.com/frederikhs/sandsmad_parser/utility.go (100.0%)</option>
+				<option value="file3">github.com/frederikhs/sandsmad_parser/parser.go (87.5%)</option>
+				
+				<option value="file4">github.com/frederikhs/sandsmad_parser/utility.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -76,6 +78,54 @@
 		<div id="content">
 		
 		<pre class="file" id="file0" style="display: none">package sandsmad_parser
+
+import (
+        "errors"
+        "time"
+)
+
+type DishDay string
+
+const (
+        Monday    DishDay = "Mandag"
+        Tuesday           = "Tirsdag"
+        Wednesday         = "Onsdag"
+        Thursday          = "Torsdag"
+        Friday            = "Fredag"
+)
+
+var ErrWeekdayNotDishDay = errors.New("weekday is not a dish day")
+
+// DishOfTheDay is a struct containing a dish of the day. A slice of lines describes the dish and the short description provides a summary of the main dish
+type DishOfTheDay struct {
+        NameOfDay        DishDay  `json:"name_of_day"`
+        ShortDescription string   `json:"short_description"`
+        Lines            []string `json:"lines"`
+}
+
+var WeekDayMap = map[time.Weekday]DishDay{
+        time.Monday:    Monday,
+        time.Tuesday:   Tuesday,
+        time.Wednesday: Wednesday,
+        time.Thursday:  Thursday,
+        time.Friday:    Friday,
+}
+
+func (dish DishOfTheDay) IsDishOnTheMenuAt(t time.Time) (error, bool) <span class="cov8" title="1">{
+        dishDay, ok := WeekDayMap[t.Weekday()]
+        if !ok </span><span class="cov8" title="1">{
+                return ErrWeekdayNotDishDay, false
+        }</span>
+
+        <span class="cov8" title="1">return nil, dishDay == dish.NameOfDay</span>
+}
+
+func (dish DishOfTheDay) IsDishOnTheMenuToday() (error, bool) <span class="cov0" title="0">{
+        return dish.IsDishOnTheMenuAt(time.Now())
+}</span>
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package sandsmad_parser
 
 import (
         "io"
@@ -146,7 +196,7 @@ func FetchThisWeeksDishesWithClient(client *http.Client) ([]DishOfTheDay, error)
 }
 </pre>
 		
-		<pre class="file" id="file1" style="display: none">package sandsmad_parser
+		<pre class="file" id="file2" style="display: none">package sandsmad_parser
 
 import (
         "fmt"
@@ -156,7 +206,7 @@ import (
 
 // DayMatcher is a struct containing a regular expression for matching the lines that describes a dish on a particular day
 type DayMatcher struct {
-        NameOfDay string
+        NameOfDay DishDay
         Regex     *regexp.Regexp
 }
 
@@ -164,7 +214,7 @@ type DayMatcher struct {
 func (dm DayMatcher) Match(page *SandsPage) (*DishOfTheDay, error) <span class="cov8" title="1">{
         matches := dm.Regex.FindStringSubmatch(page.Menu)
         if len(matches) != 2 </span><span class="cov8" title="1">{
-                return nil, fmt.Errorf("could not find match for day: %s", dm.NameOfDay)
+                return nil, fmt.Errorf("could not find match for day: \"%s\" with menu: %s", dm.NameOfDay, page.Menu)
         }</span>
 
         <span class="cov8" title="1">lines := trimLines(strings.Split(matches[1], "\n"))
@@ -178,7 +228,7 @@ func (dm DayMatcher) Match(page *SandsPage) (*DishOfTheDay, error) <span class="
 }
 </pre>
 		
-		<pre class="file" id="file2" style="display: none">package sandsmad_parser
+		<pre class="file" id="file3" style="display: none">package sandsmad_parser
 
 import (
         "astuart.co/goq"
@@ -197,23 +247,23 @@ type SandsPage struct {
 var DayRegexes = []DayMatcher{
         {
                 NameOfDay: "Mandag",
-                Regex:     regexp.MustCompile(`Mandag\s([\S\s]*)\sTirsdag`),
+                Regex:     regexp.MustCompile(`(?i)Mandag\s([\S\s]*)\sTirsdag`),
         },
         {
                 NameOfDay: "Tirdsag",
-                Regex:     regexp.MustCompile(`Tirsdag\s([\S\s]*)\sOnsdag`),
+                Regex:     regexp.MustCompile(`(?i)Tirsdag\s([\S\s]*)\sOnsdag`),
         },
         {
                 NameOfDay: "Onsdag",
-                Regex:     regexp.MustCompile(`Onsdag\s([\S\s]*)\sTorsdag`),
+                Regex:     regexp.MustCompile(`(?i)Onsdag\s([\S\s]*)\sTorsdag`),
         },
         {
                 NameOfDay: "Torsdag",
-                Regex:     regexp.MustCompile(`Torsdag\s([\S\s]*)\sFredag`),
+                Regex:     regexp.MustCompile(`(?i)Torsdag\s([\S\s]*)\sFredag`),
         },
         {
                 NameOfDay: "Fredag",
-                Regex:     regexp.MustCompile(`Fredag\s([\S\s]*)\sMonday`),
+                Regex:     regexp.MustCompile(`(?i)Fredag\s([\S\s]*)\sMonday`),
         },
 }
 
@@ -237,7 +287,7 @@ func Parse(content []byte) (*SandsPage, error) <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file3" style="display: none">package sandsmad_parser
+		<pre class="file" id="file4" style="display: none">package sandsmad_parser
 
 import "strings"
 
@@ -259,8 +309,10 @@ func shortDescription(line string) string <span class="cov8" title="1">{
         var short string
         if strings.Contains(line, "og") &amp;&amp; strings.Contains(line, "samt") </span><span class="cov8" title="1">{
                 short = strings.Split(line, "samt")[0]
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov8" title="1"> if strings.Contains(line, "og") </span><span class="cov8" title="1">{
                 short = strings.Split(line, "og")[0]
+        }</span> else<span class="cov8" title="1"> {
+                short = line
         }</span>
 
         <span class="cov8" title="1">return strings.TrimSpace(short)</span>
