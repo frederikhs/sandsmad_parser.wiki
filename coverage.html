@@ -289,7 +289,10 @@ func Parse(content []byte) (*SandsPage, error) <span class="cov8" title="1">{
 		
 		<pre class="file" id="file4" style="display: none">package sandsmad_parser
 
-import "strings"
+import (
+        "strings"
+        "unicode"
+)
 
 // trimLines trims spaces for each line and removes empty lines
 func trimLines(lines []string) []string <span class="cov8" title="1">{
@@ -311,11 +314,21 @@ func shortDescription(line string) string <span class="cov8" title="1">{
                 short = strings.Split(line, "samt")[0]
         }</span> else<span class="cov8" title="1"> if strings.Contains(line, "og") </span><span class="cov8" title="1">{
                 short = strings.Split(line, "og")[0]
+        }</span> else<span class="cov8" title="1"> if strings.Contains(line, "(") &amp;&amp; strings.Contains(line, ")") </span><span class="cov8" title="1">{
+                short = strings.Split(line, "(")[0]
         }</span> else<span class="cov8" title="1"> {
                 short = line
         }</span>
 
-        <span class="cov8" title="1">return strings.TrimSpace(short)</span>
+        <span class="cov8" title="1">short = strings.TrimSpace(short)
+
+        // capitalize first letter
+        shortRunes := []rune(short)
+        firstLetter := shortRunes[0]
+        shortRunes[0] = unicode.ToUpper(firstLetter)
+        short = string(shortRunes)
+
+        return short</span>
 }
 </pre>
 		
