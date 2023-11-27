@@ -310,10 +310,10 @@ func trimLines(lines []string) []string <span class="cov8" title="1">{
 // shortDescription create a short description based on the line provided using conjunction words and breaks
 func shortDescription(line string) string <span class="cov8" title="1">{
         var short string
-        if strings.Contains(line, "og") &amp;&amp; strings.Contains(line, "samt") </span><span class="cov8" title="1">{
+        if strings.Contains(line, " og ") &amp;&amp; strings.Contains(line, " samt ") </span><span class="cov8" title="1">{
                 short = strings.Split(line, "samt")[0]
-        }</span> else<span class="cov8" title="1"> if strings.Contains(line, "og") </span><span class="cov8" title="1">{
-                short = strings.Split(line, "og")[0]
+        }</span> else<span class="cov8" title="1"> if strings.Contains(line, " og ") </span><span class="cov8" title="1">{
+                short = strings.Split(line, " og ")[0]
         }</span> else<span class="cov8" title="1"> if strings.Contains(line, "(") &amp;&amp; strings.Contains(line, ")") </span><span class="cov8" title="1">{
                 short = strings.Split(line, "(")[0]
         }</span> else<span class="cov8" title="1"> {
