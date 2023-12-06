@@ -314,10 +314,12 @@ func shortDescription(line string) string <span class="cov8" title="1">{
                 short = strings.Split(line, "samt")[0]
         }</span> else<span class="cov8" title="1"> if strings.Contains(line, " og ") </span><span class="cov8" title="1">{
                 short = strings.Split(line, " og ")[0]
-        }</span> else<span class="cov8" title="1"> if strings.Contains(line, "(") &amp;&amp; strings.Contains(line, ")") </span><span class="cov8" title="1">{
-                short = strings.Split(line, "(")[0]
         }</span> else<span class="cov8" title="1"> {
                 short = line
+        }</span>
+
+        <span class="cov8" title="1">if strings.Contains(short, "(") </span><span class="cov8" title="1">{
+                short = strings.Split(short, "(")[0]
         }</span>
 
         <span class="cov8" title="1">short = strings.TrimSpace(short)
